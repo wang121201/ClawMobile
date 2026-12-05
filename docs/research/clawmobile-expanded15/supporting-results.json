@@ -1,0 +1,767 @@
+{
+  "schema_version": 2,
+  "source_revision": "44507c459700a179c86e4a2b1349e5d7fcbc7ee4",
+  "expanded15_plan": {
+    "task_panel": [
+      {"task_id": "L1-02", "level": "L1", "case_index_by_repetition": [1, 4, 2, 3]},
+      {"task_id": "L1-03", "level": "L1", "case_index_by_repetition": [1, 1, 1, 1]},
+      {"task_id": "L1-08", "level": "L1", "case_index_by_repetition": [1, 3, 2, 4]},
+      {"task_id": "L2-01", "level": "L2", "case_index_by_repetition": [1, 2, 2, 1]},
+      {"task_id": "L2-05", "level": "L2", "case_index_by_repetition": [1, 1, 1, 1]},
+      {"task_id": "L2-09", "level": "L2", "case_index_by_repetition": [2, 1, 1, 2]},
+      {"task_id": "L3-01", "level": "L3", "case_index_by_repetition": [1, 2, 2, 1]},
+      {"task_id": "L3-02", "level": "L3", "case_index_by_repetition": [2, 1, 1, 2]},
+      {"task_id": "L3-05", "level": "L3", "case_index_by_repetition": [1, 2, 2, 1]},
+      {"task_id": "L4-01", "level": "L4", "case_index_by_repetition": [2, 1, 1, 2]},
+      {"task_id": "L4-02", "level": "L4", "case_index_by_repetition": [1, 2, 2, 1]},
+      {"task_id": "L4-03", "level": "L4", "case_index_by_repetition": [2, 1, 1, 2]},
+      {"task_id": "L5-01", "level": "L5", "case_index_by_repetition": [1, 1, 1, 1]},
+      {"task_id": "L5-02", "level": "L5", "case_index_by_repetition": [1, 1, 1, 1]},
+      {"task_id": "L5-04", "level": "L5", "case_index_by_repetition": [1, 1, 1, 1]}
+    ],
+    "round_level_order": {
+      "1": ["L1", "L2", "L3", "L4", "L5"],
+      "2": ["L2", "L3", "L4", "L5", "L1"],
+      "3": ["L3", "L4", "L5", "L1", "L2"],
+      "4": ["L4", "L5", "L1", "L2", "L3"]
+    }
+  },
+  "full_panel_resource_summary": {
+    "G0": {
+      "metered": 60,
+      "logical": 1434,
+      "external": 1462,
+      "all_models": 1462,
+      "latency_p50_s": 177.8,
+      "latency_p95_s": 502.1,
+      "call_roles": {"direct_dsv4": 1434, "fallback_dsv4": 0, "extra_dsv4_http": 28,
+                     "hosted_selector": 0, "xmu_selector": 0, "value_forwards": 0}
+    },
+    "G1": {
+      "metered": 60,
+      "logical": 1186,
+      "external": 1194,
+      "all_models": 1194,
+      "latency_p50_s": 68.6,
+      "latency_p95_s": 240.7,
+      "call_roles": {"direct_dsv4": 598, "fallback_dsv4": 8, "extra_dsv4_http": 0,
+                     "hosted_selector": 588, "xmu_selector": 0, "value_forwards": 0}
+    },
+    "G2": {
+      "metered": 60,
+      "logical": 1758,
+      "external": 1334,
+      "all_models": 2704,
+      "latency_p50_s": 96.0,
+      "latency_p95_s": 556.3,
+      "call_roles": {"direct_dsv4": 388, "fallback_dsv4": 946, "extra_dsv4_http": 0,
+                     "hosted_selector": 0, "xmu_selector": 1370, "value_forwards": 0}
+    },
+    "G3": {
+      "metered": 60,
+      "logical": 1793,
+      "external": 1383,
+      "all_models": 2474,
+      "latency_p50_s": 77.8,
+      "latency_p95_s": 644.8,
+      "call_roles": {"direct_dsv4": 702, "fallback_dsv4": 681, "extra_dsv4_http": 0,
+                     "hosted_selector": 0, "xmu_selector": 1091, "value_forwards": 0}
+    },
+    "G4": {
+      "metered": 46,
+      "logical": 1291,
+      "external": 1318,
+      "all_models": 2433,
+      "latency_p50_s": 198.5,
+      "latency_p95_s": 628.7,
+      "call_roles": {"direct_dsv4": 1228, "fallback_dsv4": 27, "extra_dsv4_http": 0,
+                     "hosted_selector": 63, "xmu_selector": 0, "value_forwards": 1115}
+    }
+  },
+  "actions_full_panel": {
+    "G0": {
+      "selector_calls": 0,
+      "local_dispatches": 0,
+      "taps": 0,
+      "after_selector_fallback": 0,
+      "by_tool": {"text_match": 0, "ui_query": 0, "dump": 0, "tap": 0, "other": 0}
+    },
+    "G1": {
+      "selector_calls": 588,
+      "local_dispatches": 580,
+      "taps": 127,
+      "after_selector_fallback": 8,
+      "by_tool": {"text_match": 0, "ui_query": 15, "dump": 438, "tap": 127, "other": 0}
+    },
+    "G2": {
+      "selector_calls": 1370,
+      "local_dispatches": 424,
+      "taps": 0,
+      "after_selector_fallback": 946,
+      "ocr_fallback": 778,
+      "ocr_dispatches": 239,
+      "ocr_native_ok": 76,
+      "by_tool": {"text_match": 239, "ui_query": 160, "dump": 24, "tap": 0, "other": 1}
+    },
+    "G3": {
+      "selector_calls": 1091,
+      "local_dispatches": 410,
+      "taps": 0,
+      "after_selector_fallback": 681,
+      "native_ok": 178,
+      "native_error": 232,
+      "by_tool": {"text_match": 239, "ui_query": 149, "dump": 20, "tap": 0, "other": 2}
+    },
+    "G4": {
+      "selector_calls": 63,
+      "local_dispatches": 36,
+      "after_selector_fallback": 27,
+      "taps": 2,
+      "value_model_forwards": 1115,
+      "by_tool": {"text_match": 1, "ui_query": 17, "dump": 12, "tap": 2, "other": 4}
+    }
+  },
+  "full_agent_controls": [
+    [
+      "DSV4-Flash",
+      "FreeInference",
+      284,
+      "current Pure G0",
+      60,
+      44
+    ],
+    [
+      "Qwen3.6-35B",
+      "FreeInference",
+      35,
+      "September direct",
+      60,
+      24
+    ],
+    [
+      "Qwen3.8-27B BF16",
+      "XMU",
+      27,
+      "historical G6",
+      60,
+      43
+    ],
+    [
+      "Llama 3 8B",
+      "XMU",
+      8,
+      "stock context limit 8K",
+      null,
+      null
+    ],
+    [
+      "ToolAlpaca-7B",
+      "XMU",
+      7,
+      "stock context limit 2K",
+      null,
+      null
+    ],
+    [
+      "Qwen2.5-1.5B",
+      "XMU",
+      1.5,
+      "Level 1 only",
+      55,
+      0
+    ],
+    [
+      "Qwen2.5-0.5B",
+      "XMU",
+      0.5,
+      "different checker",
+      60,
+      0
+    ],
+    [
+      "GPT-6 Luna",
+      "OpenAI",
+      null,
+      "historical original checker",
+      60,
+      46
+    ]
+  ],
+  "historical_expanded15": [
+    {
+      "id": "historical/G1",
+      "configuration": "Full DSV4",
+      "planned": 60,
+      "success": 45,
+      "logical": 703,
+      "physical": 703,
+      "filter_calls": 0,
+      "router_calls": 0,
+      "selector_calls": 0,
+      "main_agent_calls": 703
+    },
+    {
+      "id": "historical/G2",
+      "configuration": "DSV4 Filter + DSV4 Agent",
+      "planned": 60,
+      "success": 45,
+      "logical": 579,
+      "physical": 1158,
+      "filter_calls": 579,
+      "router_calls": 0,
+      "selector_calls": 0,
+      "main_agent_calls": 579
+    },
+    {
+      "id": "historical/G3",
+      "configuration": "Qwen Filter + DSV4 Agent",
+      "planned": 60,
+      "success": 48,
+      "logical": 653,
+      "physical": 1306,
+      "filter_calls": 653,
+      "router_calls": 0,
+      "selector_calls": 0,
+      "main_agent_calls": 653
+    },
+    {
+      "id": "historical/G4-RM",
+      "configuration": "Moderate RouteClass Router",
+      "planned": 60,
+      "success": 45,
+      "logical": 902,
+      "physical": 2030,
+      "filter_calls": 0,
+      "router_calls": 902,
+      "selector_calls": 460,
+      "main_agent_calls": 668
+    },
+    {
+      "id": "historical/G4-RM-SC",
+      "configuration": "RouteClass Router + Scoped Context",
+      "planned": 60,
+      "success": 43,
+      "logical": 1049,
+      "physical": 2322,
+      "filter_calls": 0,
+      "router_calls": 1049,
+      "selector_calls": 573,
+      "main_agent_calls": 700
+    },
+    {
+      "id": "historical/G4-FSM-SC",
+      "configuration": "FSM Router + Scoped Context",
+      "planned": 60,
+      "success": 48,
+      "logical": 963,
+      "physical": 2134,
+      "filter_calls": 0,
+      "router_calls": 963,
+      "selector_calls": 564,
+      "main_agent_calls": 607
+    },
+    {
+      "id": "historical/G4-FSM-SC-Rep",
+      "configuration": "DSV4 Router + FSM + Scoped Context + Repair",
+      "planned": 60,
+      "success": 45,
+      "logical": 1017,
+      "physical": 2147,
+      "filter_calls": 0,
+      "router_calls": 1017,
+      "selector_calls": 575,
+      "main_agent_calls": 555
+    },
+    {
+      "id": "historical/G4-FSM-SC-Rep-QR",
+      "configuration": "Qwen Router + FSM + Scoped Context + Repair",
+      "planned": 60,
+      "success": 49,
+      "logical": 1049,
+      "physical": 2313,
+      "filter_calls": 0,
+      "router_calls": 1049,
+      "selector_calls": 711,
+      "main_agent_calls": 553
+    },
+    {
+      "id": "historical/G4-Binary-Tool",
+      "configuration": "Binary UI Router + Local Exact Tool + FSM + Scoped Context + Repair",
+      "planned": 60,
+      "success": 48,
+      "logical": 851,
+      "physical": 1748,
+      "filter_calls": 0,
+      "router_calls": 848,
+      "selector_calls": 161,
+      "main_agent_calls": 739
+    },
+    {
+      "id": "historical/G4-Explicit-Binary-Tool",
+      "configuration": "Deterministic FSM × Exact-Tool capability policy + Scoped Context + Repair",
+      "planned": 60,
+      "success": 52,
+      "logical": 1186,
+      "physical": 1194,
+      "filter_calls": 0,
+      "router_calls": 0,
+      "selector_calls": 588,
+      "main_agent_calls": 606
+    },
+    {
+      "id": "historical/G5",
+      "configuration": "Full Qwen Agent",
+      "planned": 60,
+      "success": 19,
+      "logical": 1513,
+      "physical": 1513,
+      "filter_calls": 0,
+      "router_calls": 0,
+      "selector_calls": 1513,
+      "main_agent_calls": 0
+    },
+    {
+      "id": "historical/G6",
+      "configuration": "Full Qwen3.8-27B Agent (physical XMU local)",
+      "planned": 60,
+      "success": 43,
+      "logical": 1189,
+      "physical": 1189,
+      "filter_calls": 0,
+      "router_calls": 0,
+      "selector_calls": 1189,
+      "main_agent_calls": 0
+    },
+    {
+      "id": "september/pure-dsv4",
+      "configuration": "Direct DSV4-Flash",
+      "planned": 60,
+      "success": 48,
+      "native_assistant_turns": 771
+    },
+    {
+      "id": "september/fsm-repair-router",
+      "configuration": "RouteClass FSM, scoped context, repair, hosted Qwen35B",
+      "planned": 60,
+      "success": 47,
+      "logical": 1035,
+      "physical": 2208,
+      "router_calls": 1036,
+      "selector_calls": 603,
+      "main_agent_calls": 569
+    },
+    {
+      "id": "september/pure-qwen35b",
+      "configuration": "Direct Qwen3.6-35B",
+      "planned": 60,
+      "success": 24,
+      "native_assistant_turns": 4047
+    }
+  ],
+  "next_action_replay": {
+    "ui": 24,
+    "non_ui": 21,
+    "source_tasks": 13,
+    "excluded_multi_call": 3,
+    "models": {
+      "dsv4": {
+        "title": "DSV4-Flash",
+        "roles": {
+          "A": {
+            "class_parsed": 24,
+            "class_correct": 24,
+            "strict_parse": 24,
+            "strict_exact": 2,
+            "parsed": 24,
+            "tool": 7,
+            "exact": 2
+          },
+          "B": {
+            "class_parsed": 21,
+            "class_correct": 0,
+            "strict_parse": 21,
+            "strict_exact": 2,
+            "parsed": 21,
+            "tool": 12,
+            "exact": 2
+          }
+        }
+      },
+      "qwen35": {
+        "title": "Qwen3.6-35B",
+        "roles": {
+          "A": {
+            "class_parsed": 24,
+            "class_correct": 24,
+            "strict_parse": 24,
+            "strict_exact": 1,
+            "parsed": 24,
+            "tool": 8,
+            "exact": 1
+          },
+          "B": {
+            "class_parsed": 21,
+            "class_correct": 3,
+            "strict_parse": 21,
+            "strict_exact": 1,
+            "parsed": 21,
+            "tool": 10,
+            "exact": 1
+          }
+        }
+      },
+      "llama": {
+        "title": "Llama 3 8B",
+        "roles": {
+          "A": {
+            "class_parsed": 24,
+            "class_correct": 3,
+            "parsed": 23,
+            "strict_parse": 1,
+            "strict_exact": 0,
+            "tool": 2,
+            "exact": 0,
+            "truncated": 1
+          },
+          "B": {
+            "class_parsed": 21,
+            "class_correct": 21,
+            "parsed": 20,
+            "tool": 5,
+            "exact": 0,
+            "strict_parse": 3,
+            "strict_exact": 0
+          }
+        }
+      },
+      "qwen15": {
+        "title": "Qwen2.5-1.5B",
+        "roles": {
+          "A": {
+            "class_parsed": 24,
+            "class_correct": 22,
+            "strict_parse": 18,
+            "strict_exact": 0,
+            "parsed": 18,
+            "tool": 2,
+            "exact": 0
+          },
+          "B": {
+            "class_parsed": 21,
+            "class_correct": 8,
+            "strict_parse": 19,
+            "strict_exact": 0,
+            "parsed": 19,
+            "tool": 6,
+            "exact": 0,
+            "truncated": 1
+          }
+        }
+      },
+      "toolalpaca": {
+        "title": "ToolAlpaca-7B",
+        "roles": {
+          "A": {
+            "truncated": 22
+          },
+          "B": {
+            "truncated": 17
+          }
+        }
+      }
+    },
+    "historical_s10_strict_exact": {
+      "ui": 107,
+      "DSV4-Flash": 42,
+      "Qwen3.6-35B": 43
+    }
+  },
+  "tool_use_and_dependencies": {
+    "historical_pure_dsv4": {
+      "cells": 60,
+      "requests": 703,
+      "tool_calls": 661,
+      "explicit_ui_calls": 286,
+      "shell_or_exec_calls": 257
+    },
+    "historical_adjacent_calls": {
+      "successful_runs": 157,
+      "adjacent_pairs": 1417,
+      "top_eight_edges": 780
+    },
+    "other_dependency_audits": {
+      "queries_using_confirmed_dump_id": [
+        218,
+        245
+      ],
+      "taps_using_unique_center_after_successful_query_with_native_ok": [
+        97,
+        147
+      ]
+    },
+    "static_live_transitions": {
+      "turns": 1758,
+      "cells": 60,
+      "phase_counts": {
+        "PRECHECK": 60,
+        "OBSERVE": 62,
+        "GROUND": 335,
+        "READY": 190,
+        "VERIFY_PENDING": 1111
+      },
+      "return_to_state_table": [
+        [
+          "Previous tool",
+          "Observe",
+          "Ground",
+          "Ready",
+          "Verify"
+        ],
+        [
+          "android_health",
+          48,
+          null,
+          null,
+          4
+        ],
+        [
+          "android_ui_dump",
+          null,
+          228,
+          null,
+          null
+        ],
+        [
+          "android_ui_query",
+          null,
+          107,
+          190,
+          20
+        ],
+        [
+          "android_tap",
+          null,
+          null,
+          null,
+          158
+        ],
+        [
+          "android_shell",
+          null,
+          null,
+          null,
+          212
+        ],
+        [
+          "exec",
+          null,
+          null,
+          null,
+          14
+        ],
+        [
+          "android_signal_complete",
+          null,
+          null,
+          null,
+          56
+        ],
+        [
+          "Other tools",
+          14,
+          null,
+          null,
+          647
+        ]
+      ]
+    }
+  },
+  "ui_presence_shadow": {
+    "turns": 1758,
+    "scored_ui": 1244,
+    "scored_non_ui": 89,
+    "unscored": 425,
+    "threshold": 0.8,
+    "training_split": {
+      "train": 1025,
+      "calibrate": 226,
+      "held_out": 450
+    },
+    "gates": {
+      "linear_svm": {
+        "classified": 1333,
+        "unlabelled": 425,
+        "tp": 1093,
+        "tn": 60,
+        "fp": 29,
+        "fn": 151,
+        "accuracy": 0.86497,
+        "balanced_accuracy": 0.77639,
+        "precision": 0.97415,
+        "recall": 0.87862,
+        "non_ui_false_positive_rate": 0.32584,
+        "original_local": 424,
+        "retained_local": 367,
+        "offered_tap": 122,
+        "retained_tap_menu": 122
+      },
+      "ffn": {
+        "classified": 1333,
+        "unlabelled": 425,
+        "tp": 1136,
+        "tn": 60,
+        "fp": 29,
+        "fn": 108,
+        "accuracy": 0.89722,
+        "balanced_accuracy": 0.79367,
+        "precision": 0.97511,
+        "recall": 0.91318,
+        "non_ui_false_positive_rate": 0.32584,
+        "original_local": 424,
+        "retained_local": 375,
+        "offered_tap": 122,
+        "retained_tap_menu": 122
+      },
+      "tiny_transformer": {
+        "classified": 1333,
+        "unlabelled": 425,
+        "tp": 1099,
+        "tn": 67,
+        "fp": 22,
+        "fn": 145,
+        "accuracy": 0.87472,
+        "balanced_accuracy": 0.81812,
+        "precision": 0.98037,
+        "recall": 0.88344,
+        "non_ui_false_positive_rate": 0.24719,
+        "original_local": 424,
+        "retained_local": 379,
+        "offered_tap": 122,
+        "retained_tap_menu": 122
+      }
+    },
+    "reported_balanced_accuracy_pct": {
+      "linear_svm": 77.6,
+      "ffn": 79.4,
+      "tiny_transformer": 81.8
+    }
+  },
+  "luna_sensitivity": {
+    "response_effort_admitted": {
+      "medium": {
+        "cells": 42,
+        "success": 40,
+        "heartbeat": 1,
+        "calls": 378,
+        "miss": 1175641,
+        "hit": 9214363,
+        "write": 0,
+        "out": 37519
+      },
+      "none": {
+        "cells": 42,
+        "success": 33,
+        "heartbeat": 1,
+        "calls": 590,
+        "miss": 1249588,
+        "hit": 16453286,
+        "write": 0,
+        "out": 33584
+      }
+    },
+    "repair_60_cell_arms": {
+      "deterministic_router": {
+        "cells": 60,
+        "role_cloud_agent": 827,
+        "w_known": 827,
+        "calls": 827,
+        "hit": 28277380,
+        "write": 1828637,
+        "ordinary": 2481,
+        "out": 31573,
+        "unknown_input": 0,
+        "success": 32,
+        "xmu": 0
+      },
+      "llama_repair_off": {
+        "cells": 60,
+        "role_cloud_agent": 790,
+        "w_known": 790,
+        "calls": 790,
+        "hit": 23523585,
+        "write": 3713462,
+        "ordinary": 2370,
+        "out": 29787,
+        "unknown_input": 0,
+        "success": 32,
+        "xmu": 8
+      },
+      "llama_repair_on": {
+        "cells": 60,
+        "role_cloud_agent": 793,
+        "w_known": 793,
+        "calls": 793,
+        "hit": 21453203,
+        "write": 1702235,
+        "ordinary": 2379,
+        "out": 28478,
+        "unknown_input": 0,
+        "success": 34,
+        "xmu": 16
+      }
+    },
+    "repair_local_queries_enabled": 8,
+    "additional_task_wins_with_local_execution": 0
+  },
+  "selector_diagnostic": {
+    "positives": {
+      "queries": 8,
+      "taps": 8
+    },
+    "negative_examples": 7,
+    "rows": [
+      [
+        "Llama 3 8B",
+        8,
+        0,
+        0,
+        7
+      ],
+      [
+        "Qwen2.5-1.5B",
+        8,
+        7,
+        7,
+        7
+      ],
+      [
+        "ToolAlpaca-7B",
+        0,
+        null,
+        0,
+        0
+      ],
+      [
+        "Qwen2.5-0.5B",
+        8,
+        0,
+        0,
+        0
+      ]
+    ],
+    "row_fields": [
+      "model",
+      "tool_name_correct",
+      "arguments_correct_given_tool",
+      "raw_exact",
+      "guarded_exact"
+    ],
+    "note": "Offline, not phone outcomes. Qwen0.5B used a separate scoped replay. ToolAlpaca reached the 128-token cap in all 23 trials."
+  },
+  "ds_v4_historical_fee_usd_per_million": {
+    "cached_input": 0.003,
+    "uncached_input": 0.15,
+    "output": 0.6
+  },
+  "reference_deck": "ClawMobile - Research Presentation - Consolidated (2026-12-06)"
+}
