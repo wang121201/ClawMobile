@@ -2,15 +2,16 @@
 
 Start here for the workload, routing policies, data, and offline verification behind **ClawMobile – Research Presentation – Consolidated (2026-12-06)**. The study asks how delegating grounded UI calls changes task completion, model traffic, and latency relative to a pure DSV4-Flash agent. The review bundle can be checked without a phone, a provider account, or model calls; it is not a live experiment release.
 
-[Plan and configurations](#experiment-design) · [Results and denominators](#how-to-read-the-results) · [Historical and supporting studies](#related-results-and-slide-map) · [Reproduction limits](#reproduction-and-review-boundary)
+[Plan and configurations](#experiment-design) · [Results and denominators](#how-to-read-the-results) · [Selector sensitivity](#selector-sensitivity-two-ui24-studies) · [Historical and supporting studies](#related-results-and-slide-map) · [Reproduction limits](#reproduction-and-review-boundary)
 
 | Start here | What it contains |
 | --- | --- |
 | [main-cells.csv](main-cells.csv) | 300 original outcome rows: 60 planned inputs per presentation group. Numeric service and latency fields are included only for the published comparison slices. |
 | [calendar-retest.csv](calendar-retest.csv) | Eight separately dispatched Pure DSV4 retest rows, with task check, whole-run status, and restoration evidence separated. |
 | [replay-decisions.csv](replay-decisions.csv) | 225 anonymous model–prefix verdicts (45 prefixes × five models), without prompt, response, tool, or argument content. |
+| [selector-sensitivity.csv](selector-sensitivity.csv) | 144 redacted task rows: two FSM interfaces × three selectors × the same 24 inputs, with separate checker and whole-run outcomes, request and token coverage, and task latency. |
 | [supporting-results.json](supporting-results.json) | Public 60-cell plan, slide 16 role and tool counts, historical registry, replay, and sensitivity summaries. |
-| [verify_panel.py](verify_panel.py) | Standard-library verifier. It checks the frozen plan, cohort boundaries, slide 16 totals, and slide 17 metrics. |
+| [verify_panel.py](verify_panel.py) | Standard-library verifier for the fixed workload, main-panel results, and selector-sensitivity tables. |
 
 ```sh
 cd docs/research/clawmobile-expanded15
@@ -92,8 +93,27 @@ G0 records 28 extra HTTP attempts. For G1 to G2, **all model evaluations** incre
 
 Present the current and historical results side by side, with the same column definitions where available: configuration, successes/planned, logical turns, external HTTP, all model evaluations, and whole-cell latency. Identify each measurement's cohort and denominator; leave unavailable or differently counted metrics blank or explicitly labeled. Use the current five-arm panel for the shared-input comparison and `historical_expanded15` for design history, including Filter, RouteClass, scope, repair, and full-agent references. PPT G1 and historical G4-Explicit reuse one run, not two observations. PPT G4 is MTRouter, not the historical G4 retest. Do not pool the results or infer a causal improvement across different windows. Five-task/50-cell, Full-L1, follow-up diagnostics, and independent benchmark reproductions are outside the main comparison.
 
+## Selector sensitivity: two UI24 studies
+
+This addendum is separate from the consolidated slide map and the Luna repair study. Both studies use the same 24 Expanded15 inputs: four frozen repetitions of L3-01, L3-05, L4-01, L4-02, L4-03 and L5-02. They retain a static FSM, scoped UI evidence, bounded repair, DSV4-Flash as the agent and fallback, and the original ClawBench program checker. **G1 (exact tool)** has the FSM pick one tool and the selector fill its arguments. **G2 (tool menu)** has the FSM supply the eligible UI tools and the selector choose the name and arguments. Compare selectors within each interface; do not pool the studies.
+
+| Study | Selector | Whole-run success / 24 | Original checker pass / 24 | Failure / unverified / infra | Logical | HTTP attempts (DSV4 + selector) | Known input / output tokens | Usage coverage | Task p50 / p95 (s) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| G1 · exact tool | Qwen3.6-35B (historical reference) | 23/24 | 23/24 | 1 / 0 / 0 | 649 | 656 (323 + 333) | 17,775,058 / 52,662 | 656/656 | 85.4 / 211.0 |
+| G1 · exact tool | Llama 3 8B | 16/24 | 19/24 | 3 / 1 / 4 | 892 | 907 (465 + 442) | 20,194,202 / 76,582 | 905/907 | 292.8 / 687.0 |
+| G1 · exact tool | ToolAlpaca-7B | 18/24 | 20/24 | 3 / 2 / 1 | 953 | 970 (497 + 473) | 23,272,154 / 95,078 | 968/970 | 258.6 / 653.1 |
+| G2 · tool menu | Qwen3.6-35B | 12/24 | 16/24 | 1 / 10 / 1 | 758 | 1,085 (516 + 569) | 22,716,653 / 84,154 | 1,065/1,085 | 460.2 / 2,520.0 |
+| G2 · tool menu | Llama 3 8B (historical reference) | 16/24 | 21/24 | 3 / 0 / 5 | 803 | 1,218 (584 + 634) | 29,919,088 / 71,327 | 1,218/1,218 | 128.0 / 380.1 |
+| G2 · tool menu | ToolAlpaca-7B | 16/24 | 16/24 | 8 / 0 / 0 | 784 | 1,562 (784 + 778) | 36,020,760 / 197,845 | 1,562/1,562 | 313.7 / 1,244.7 |
+
+In G1, historical Qwen had the most checker passes. Among the later G1 runs, ToolAlpaca had one more checker pass than Llama. In G2, historical Llama had the most checker passes and the lowest observed latency. Qwen and ToolAlpaca each passed 16 checker cases; Qwen's four additional positive checks did not become whole-run successes because of evidence or cleanup problems. These are same-input comparisons, not causal rankings of the models: the historical references were not rerun in the newer window. The G2 Llama reference used the official DeepSeek API; the other rows used FreeInference for DSV4-Flash. Qwen inference was also hosted by FreeInference; Llama and ToolAlpaca used self-hosted XMU vLLM, not on-phone inference.
+
+**How to read the export.** The key is `(task_id, case_index, repetition)`; `slot` indexes that shared 24-input grid, while `schedule` is the position in each original source. All planned inputs contribute to the status counts and observed service/latency totals. HTTP attempts include requests without a returned status. Role-specific `*_usage` counts show coverage; token sums with incomplete coverage are observed lower bounds, not zero-filled totals. The observed logical turns are source proxy turns for the historical G1 reference and recorded relay decisions for the other rows. Task latency is from submission to the agent's terminal reply, excluding fixture setup, verification, and teardown; p95 uses nearest rank. This is distinct from the main panel's whole-cell timing. If a comparison requires all three whole-run seals, there are 19 paired inputs in G1 and 11 in G2; neither subset replaces the /24 denominator.
+
+**Evidence.** The two historical subsets join the G1 canonical exact-tool index and G2 native tool-origins audit to their run-bound checker and timing records. The four newer arms use first-dispatch records, native result and restoration receipts, and per-role request receipts. `evidence_gap` records only finite, redacted categories (including overlapping problems); it never changes the original outcome. For G2 Qwen, 13 cells are fully sealed: six of the remaining rows first failed transport audit, three first lacked the native tool list, one lacked a native tool return, and one failed cleanup. Two later matching restoration reads do not upgrade these verdicts. Historical G1 does not export a two-readback field.
+
 ## Reproduction and review boundary
 
-The offline script checks the 60-cell outcomes, slide 16 role and tool aggregates, slide 17 exact 41-cell request, action and token totals and displayed fee and latency, the separate 46-cell fee comparison, the calendar follow-up, and the five-model replay tallies. It runs with Python's standard library even when the six review files are copied outside the repository. It cannot rescore raw model output, validate app side effects, or recreate the devices. The pinned kit's [phone-native runbook](../../../clawmobile-router-test-kit/PHONE_NATIVE_RUNBOOK.md) is a separate reference for authorized live runs, not a requirement to rerun these cells.
+The offline script checks the 60-cell outcomes, slides 16–17, the separate 46-cell fee comparison, the calendar follow-up, and the five-model replay tallies. It also checks the two UI24 grids, verifies historical outcomes against the main panel, and recomputes the tables from the sanitized per-cell rows. It runs with Python's standard library even if this directory is copied outside the repository. It cannot rescore raw model output, validate app side effects, or recreate the devices. The pinned kit's [phone-native runbook](../../../clawmobile-router-test-kit/PHONE_NATIVE_RUNBOOK.md) is a separate reference for authorized live runs, not a requirement to rerun these cells.
 
 The bundle uses an allowlist. It does not include raw prompts, tool arguments or returns, recordings, screenshots, account data, application state, provider responses, credentials, native run IDs, or device topology. Original artifacts remain in the research archive. Before sharing any additional traces, review them separately against the repository's [privacy and artifact policy](../../../CONTRIBUTING.md#privacy-and-artifacts).

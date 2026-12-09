@@ -758,6 +758,34 @@
     ],
     "note": "Offline, not phone outcomes. Qwen0.5B used a separate scoped replay. ToolAlpaca reached the 128-token cap in all 23 trials."
   },
+  "selector_sensitivity": {
+    "schema_version": 1,
+    "task_ids": ["L3-01", "L3-05", "L4-01", "L4-02", "L4-03", "L5-02"],
+    "repetitions": 4,
+    "checker": "Original ClawBench program checker",
+    "agent_and_fallback_model": "DSV4-Flash",
+    "controls": ["Static FSM", "Scoped UI evidence", "Bounded evidence-based repair", "Cloud fallback"],
+    "studies": {
+      "G1": {
+        "selector_interface": "One exact tool name chosen by the FSM; selector fills arguments.",
+        "historical_selector": "qwen35b"
+      },
+      "G2": {
+        "selector_interface": "Eligible UI tool menu supplied by the FSM; selector chooses name and arguments.",
+        "historical_selector": "llama8b"
+      }
+    },
+    "selectors": {
+      "qwen35b": {"model": "Qwen3.6-35B", "service": "FreeInference (externally hosted)"},
+      "llama8b": {"model": "Llama 3 8B Instruct", "service": "Self-hosted XMU vLLM"},
+      "toolalpaca7b": {"model": "ToolAlpaca-7B", "service": "Self-hosted XMU vLLM"}
+    },
+    "cloud_api": {
+      "G1": {"qwen35b": "FreeInference", "llama8b": "FreeInference", "toolalpaca7b": "FreeInference"},
+      "G2": {"qwen35b": "FreeInference", "llama8b": "Official DeepSeek API", "toolalpaca7b": "FreeInference"}
+    },
+    "task_latency": {"source_field": "clawbench_submit_to_completion_ms", "p50": "median", "p95": "nearest_rank"}
+  },
   "ds_v4_historical_fee_usd_per_million": {
     "cached_input": 0.003,
     "uncached_input": 0.15,

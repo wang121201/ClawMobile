@@ -20,6 +20,17 @@ CAL_COLUMNS = (*KEY_COLUMNS, "whole_run_status", "original_checker_status",
                "google_row_observed", "restoration_readbacks", "logical", "external", "wall")
 REPLAY_COLUMNS = ("prefix", "model", "reference_class", "class_parsed", "class_correct",
                   "strict_parse", "strict_exact", "parsed", "tool", "exact", "truncated")
+SELECTOR_METERS = ("logical", "dsv_http_started", "selector_http_started",
+                   "dsv_http_with_status", "selector_http_with_status", "dsv_usage", "selector_usage",
+                   "dsv_input_tokens", "dsv_output_tokens", "selector_input_tokens",
+                   "selector_output_tokens", "task_ms")
+SELECTOR_COLUMNS = ("study", "selector", "slot", *KEY_COLUMNS, "whole_run_status",
+                    "original_checker_status", "sealed", "restore_readbacks", "evidence_gap",
+                    *SELECTOR_METERS)
+SELECTOR_GAPS = {"historical_infra", "contact_cleanup", "cart_cleanup", "dsv_http_502",
+                 "dsv_http_520", "selector_receipt_reconciliation", "missing_tool_surface",
+                 "missing_tool_return", "dsv_body_interrupted", "dsv_pre_headers",
+                 "dsv_downstream_closed", "selector_no_http", "selector_http_502"}
 EXPECTED_60 = dict(zip(GROUPS, ((44,44,15,1), (52,52,8,0), (49,55,5,6), (53,56,3,4), (39,45,7,14))))
 ALLOWED_STATUS = {"SUCCESS", "FAILURE", "INFRA_FAILURE", "UNVERIFIED_CAPTURE", "TIMEOUT"}
 ROLE_FIELDS = ("direct_dsv4", "fallback_dsv4", "extra_dsv4_http",
@@ -196,6 +207,73 @@ def validate_replay(rows, support):
                         for k in REPLAY_COLUMNS[3:]), f"{model}/{label}: replay totals drifted")
 
 
+def validate_selector_sensitivity(rows, config, plan, main_cells):
+    studies = {"G1": "qwen35b", "G2": "llama8b"}
+    selectors = ("qwen35b", "llama8b", "toolalpaca7b")
+    tasks = {"L3-01", "L3-05", "L4-01", "L4-02", "L4-03", "L5-02"}
+    require(config["schema_version"] == 1 and config["repetitions"] == 4 and
+            len(config["task_ids"]) == 6 and set(config["task_ids"]) == tasks and
+            {k: v["historical_selector"] for k, v in config["studies"].items()} == studies and
+            set(config["selectors"]) == set(selectors) and set(config["cloud_api"]) == set(studies) and
+            all(set(arms) == set(selectors) for arms in config["cloud_api"].values()) and
+            config["task_latency"] == {"source_field": "clawbench_submit_to_completion_ms",
+                                       "p50": "median", "p95": "nearest_rank"},
+            "invalid selector-sensitivity design")
+    keys = [k for k in plan if k[0] in tasks]
+    schedules = {k: i for i, k in enumerate(plan, 1)}
+    original = {(r["group"], input_key(r)): r for r in main_cells}
+    arms = {}
+    require(len(rows) == 144 and {(r["study"], r["selector"]) for r in rows} ==
+            {(g, m) for g in studies for m in selectors}, "invalid selector-sensitivity panel size/arms")
+    for study, historical in studies.items():
+        for selector in selectors:
+            label = f"{study}/{selector}"
+            arm = [r for r in rows if (r["study"], r["selector"]) == (study, selector)]
+            require(len(arm) == 24 and list(map(input_key, arm)) == keys and
+                    [int(r["slot"]) for r in arm] == list(range(1, 25)), f"{label}: mismatched inputs")
+            for r, k in zip(arm, keys):
+                whole, checker = r["whole_run_status"], r["original_checker_status"]
+                clean = whole in {"SUCCESS", "FAILURE"}
+                require(whole in {"SUCCESS", "FAILURE", "UNVERIFIED", "INFRA_FAILURE"} and
+                        checker in {"SUCCESS", "FAILURE"} and r["sealed"] == str(int(clean)) and
+                        (not clean or whole == checker), f"{label}/{k}: invalid outcome")
+                tags = r["evidence_gap"].split("|") if r["evidence_gap"] else []
+                require(clean == (not tags) and len(tags) == len(set(tags)) and
+                        set(tags) <= SELECTOR_GAPS, f"{label}/{k}: invalid evidence-gap category")
+                require(r["restore_readbacks"] == ("" if (study, selector) == ("G1", "qwen35b") else "2"),
+                        f"{label}/{k}: restore coverage changed")
+                if selector == historical:
+                    base = original[(study, k)]
+                    require(int(r["schedule"]) == schedules[k] and
+                            (whole, checker) == (base["whole_run_status"], base["original_checker_status"]),
+                            f"{label}/{k}: historical reference changed")
+                else:
+                    start = 0 if (study, selector) in {("G1", "llama8b"), ("G2", "qwen35b")} else 24
+                    require(int(r["schedule"]) == start + int(r["slot"]),
+                            f"{label}/{k}: wrong first-dispatch schedule")
+                require(all(re.fullmatch(r"[0-9]+", r[f]) for f in SELECTOR_METERS),
+                        f"{label}/{k}: invalid metering value")
+                n = {f: int(r[f]) for f in SELECTOR_METERS}
+                require(n["task_ms"] > 0 and n["logical"] > 0 and
+                        n["dsv_http_started"] <= n["logical"],
+                        f"{label}/{k}: invalid duration or logical count")
+                for role in ("dsv", "selector"):
+                    require(n[f"{role}_usage"] <= n[f"{role}_http_with_status"] <= n[f"{role}_http_started"] and
+                            (n[f"{role}_usage"] > 0 or n[f"{role}_input_tokens"] + n[f"{role}_output_tokens"] == 0),
+                            f"{label}/{k}: usage coverage does not match request accounting")
+            arms[(study, selector)] = arm
+    return arms
+
+
+def selector_summary(rows):
+    status = Counter(r["whole_run_status"] for r in rows)
+    n = dict(zip(SELECTOR_METERS, sums(rows, SELECTOR_METERS)))
+    times = sorted(int(r["task_ms"]) for r in rows)
+    return (status["SUCCESS"], sum(r["original_checker_status"] == "SUCCESS" for r in rows),
+            status["FAILURE"], status["UNVERIFIED"], status["INFRA_FAILURE"], n,
+            displayed_latency(median(times) / 1000, times[math.ceil(.95 * len(times)) - 1] / 1000))
+
+
 def validate(rows, calendar, support, plan):
     require(len(plan)==len(set(plan))==60 and len({t for t,_,_ in plan})==15, "invalid frozen workload")
     require(len(rows)==300 and {r["group"] for r in rows}==set(GROUPS), "invalid full-panel size or group")
@@ -300,10 +378,14 @@ def main():
             "historical DSV4 tariff drifted")
     rows=load_csv(ROOT/"main-cells.csv",MAIN_COLUMNS)
     calendar=load_csv(ROOT/"calendar-retest.csv",CAL_COLUMNS)
-    full, matched, pairs=validate(rows,calendar,support,planned_inputs(support["expanded15_plan"]))
+    plan = planned_inputs(support["expanded15_plan"])
+    full, matched, pairs=validate(rows,calendar,support,plan)
     execution = slide16_totals(support, pairs["G4"])
     common = slide17_totals(matched)
     validate_replay(load_csv(ROOT/"replay-decisions.csv", REPLAY_COLUMNS), support)
+    selector_arms = validate_selector_sensitivity(
+        load_csv(ROOT/"selector-sensitivity.csv", SELECTOR_COLUMNS),
+        support["selector_sensitivity"], plan, rows)
     print("Full /60 (whole-run success, original checker pass, scored failure, other)")
     for g in GROUPS:
         print(f"  {g}: {full[g]}")
@@ -322,6 +404,20 @@ def main():
     print(f"G0/G4 paired /46 DSV4-only fee: ${fee46['G0']:.3f} / ${fee46['G4']:.3f}")
     print("Calendar /8: 4 checker passes, 2 whole-run successes, 3 infrastructure failures; 8 restored.")
     print("Replay: 45 paired prefixes x 5 models; historical S10 kept separate.")
+    print("Selector sensitivity /24: formal/checker wins; scored failures/unverified/infra; "
+          "logical; DSV4 + selector HTTP attempts; known input/output tokens; usage coverage; task p50/p95 s")
+    for (study, selector), arm in selector_arms.items():
+        wins, checked, fail, unknown, infra, n, elapsed = selector_summary(arm)
+        attempts = n["dsv_http_started"] + n["selector_http_started"]
+        input_tokens = n["dsv_input_tokens"] + n["selector_input_tokens"]
+        output_tokens = n["dsv_output_tokens"] + n["selector_output_tokens"]
+        print(f"  {study}/{selector}: {wins}/{checked}; {fail}/{unknown}/{infra}; {n['logical']}; "
+              f"{n['dsv_http_started']} + {n['selector_http_started']}; {input_tokens}/{output_tokens}; "
+              f"{n['dsv_usage'] + n['selector_usage']}/{attempts}; {elapsed}")
+    for study in ("G1", "G2"):
+        paired = set.intersection(*[{int(r["slot"]) for r in arm if r["sealed"] == "1"}
+                                    for (group, _), arm in selector_arms.items() if group == study])
+        print(f"  {study}: {len(paired)}/24 inputs sealed under all three selectors.")
     print("All checks passed; no device or provider access.")
 
 
